@@ -1,0 +1,5 @@
+*.secret.yaml
+*.kdbx
+generated/
+# Cada cluster tem o próprio repositório privado (veja flux/README.md)
+clusters/

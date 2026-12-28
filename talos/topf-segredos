@@ -1,0 +1,14 @@
+#!/bin/sh
+# O Topf chama este script para ler as chaves do cluster: topf-segredos secrets get <cluster>
+# O install.py já abriu o cofre e deixou as chaves na memória do container.
+set -eu
+if [ "${2:-}" != get ]; then
+  echo "As chaves ficam no cofre; o Topf não pode criar nem alterar." >&2
+  exit 1
+fi
+# Sem resposta, o Topf criaria chaves novas: arquivo vazio ou ausente tem que ser erro
+if [ ! -s "${TALOS_SECRETS:-}" ]; then
+  echo "Chaves não encontradas. Rode pelo homelab-talos, que abre o cofre." >&2
+  exit 1
+fi
+cat "$TALOS_SECRETS"

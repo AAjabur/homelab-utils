@@ -1,0 +1,4 @@
+# Chaves e acessos de administrador: nunca vão para o Git
+generated/
+*.kdbx
+*.secret.yaml

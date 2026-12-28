@@ -1,0 +1,45 @@
+# Ajustes aplicados sobre a configuração padrão do Talos
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: {{ hostname }}
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: >-
+      disk.{{ disk_field }} == "{{ disk_value }}"
+  wipe: true
+---
+# IP fixo na própria máquina, sem depender do roteador
+apiVersion: v1alpha1
+kind: LinkConfig
+name: {{ link }}
+addresses:
+  - address: {{ address }}
+routes:
+  - gateway: {{ gateway }}
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+{%- for server in nameservers %}
+  - address: "{{ server }}"
+{%- endfor %}
+---
+# Pasta dos volumes dos aplicativos: /var/mnt/local-path-provisioner
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: local-path-provisioner
+volumeType: directory
+---
+# Máquina única: libera os aplicativos e o load balancer no control plane
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
